@@ -5,7 +5,7 @@ import { RECEIPT_GOALS, homewardRoute, EVENTS, GOODS, PORTS, ROLES, DEPARTURE_PO
 import { EDICTS, HISTORY, TRIBUTES, VOYAGES } from './court.js';
 import { paintIcons } from './art.js';
 import { percent, sites, tracks } from './sea-chart.js';
-import { trialVictory, trialGoalTable, trialReport, trialTributes, trialPay, trialProofs, trialWording, trialActions, trialTrade, trialDispatch, trialSetup, trialSheets } from './print-trial.js';
+import { trialMission, trialRepair, trialVictory, trialGoalTable, trialReport, trialTributes, trialPay, trialProofs, trialWording, trialActions, trialTrade, trialDispatch, trialSetup, trialSheets } from './print-trial.js';
 
 const edition = new URLSearchParams(location.search).get('edition');
 const supplement = edition === 'cards';
@@ -36,9 +36,15 @@ const card = (type, top, image, title, text) => `<article class="cut card ${type
   ${type==='ruler' || type.startsWith('demand-card') ? `<div class="seal-docks">${shipMarks.map((mark,i)=>`<span class="role-${i}">${mark}</span>`).join('')}</div>` : ''}
 </div></article>`;
 
-const compactRoles = ['前四轮每轮首次航行少耗 1 补给','每次出售多得 1 金币',`开局共 ${trialPay[2][0]} 金，特长已计入`,`开局领取 ${trialPay[3][2]} 声望`];
-const roleText = i => trial && i < 4 ? compactRoles[i] : i === 4
-  ? `建厂 1 金。每局可横置自己的一枚官厂，免费给同一${trial ? '海外港' : '外港'}补给 ≤1 的船补 2。可自修，帮别人再得 1 声望`
+const compactRoles = [
+  '前四轮每轮首次航行少耗 1 补给',
+  `开局领 ${trialPay[1][2]} 声望，每次出售多得 1 金`,
+  `开局共 ${trialPay[2][0]} 金，特长已计入`,
+  `开局领取 ${trialPay[3][2]} 声望`,
+  '购买补给多领 1。另领修船卡，每局可免费修船一次'
+];
+const roleText = i => trial ? compactRoles[i] : i === 4
+  ? '建厂 1 金。每局可横置自己的一枚官厂，免费给同一外港补给 ≤1 的船补 2。可自修，帮别人再得 1 声望'
   : ROLE_RULES[i];
 const roles = ROLES.map((role, i) => card('role role-' + i, role.vessel, product('role-' + i) + littleShip(i), role.name,
   `<div class="initial">${symbol('coin')}${trial ? trialPay[i][0] : startingGold(i)} 金币 ${symbol('supply')}${trial ? trialPay[i][1] : startingSupplies(i)} 补给</div><p>${roleText(i)}。</p>`));
@@ -46,8 +52,8 @@ const references = [
   ['flag', '当轮顺序', trial
     ? '每轮翻一张事件。首席起顺时针每人 3 点。末席把船印上推，查到期诏令。国书留在原处。'
     : '八轮都从第一席开始，按座次各用 3 点。末席结束后，推入新印、翻扣转过的邀约，检查官厂与诏令。'],
-  ['seal', '共同使命', trial ? trialVictory + '第 2、5、8 轮依次查官厂、缔约港、商票。' : '2 枚御印，缔约 4/5/5/6 港，含古里或更西。半数复命，过半返航。标准另需商票 2/3/5/6 张。'],
-  ['star', '个人得分', '声望照计。3 金折 1 分，上限 8。线索 3 条 +4，5 条共 +7。三张商票 +3，建厂两次 +2。完成密函并返航 +6。']
+  ['seal', '共同使命', trial ? trialVictory + '第 2、5、8 轮依次查凭证、缔约港、商票。' : '2 枚御印，缔约 4/5/5/6 港，含古里或更西。半数复命，过半返航。标准另需商票 2/3/5/6 张。'],
+  ['star', '个人得分', `声望照计。3 金折 1 分，上限 8。线索 3 条 +4，5 条共 +7。三张商票 +3${trial ? '' : '，建厂两次 +2'}。完成密函并返航 +6。`]
 ].map(([icon, title, text]) => card('reference', '速查卡', symbol(icon), title, `<p>${text}</p>`));
 
 const eventRenders = ['junk-0', 'junk-1', 'wind', 'sell', 'resupply', 'diplomacy'];
@@ -99,7 +105,7 @@ const flatShips = ROLES.map((role, i) => `<div class="cut flat-ship role-${i}" a
 const repeat = (n, html) => html.repeat(n);
 const seal = i => `<b class="cut ship-seal role-${i}">${shipMarks[i]}</b>`;
 const proof = (kind, label, title) => `<div class="cut proof ${kind}"><small>${label}</small><strong>${title}</strong></div>`;
-const shipSets = trial ? trialProofs(harborList, shipMarks, seal, proof) : ROLES.map((role,i) => `<article class="token-set role-${i}">
+const shipSets = trial ? trialProofs(harborList, shipMarks, seal) : ROLES.map((role,i) => `<article class="token-set role-${i}">
   <div class="token-line"><h3>${role.name}<small>船印 ×8</small></h3>${repeat(8,seal(i))}
     ${repeat(2,proof('work','建厂','官厂'))}${proof('work','已复命','+4 声望')}
     ${repeat(2,proof('delivery','交货',shipMarks[i]))}
@@ -119,8 +125,8 @@ const setup = `<div class="rule-set">
   ${trial ? trialSetup : `
   <article><h3>开局</h3><p>摆好海图和八对港口、首领卡，随机选首席。每人抽角色，领船棋、第 6 页标记和第 19 页速查卡。按角色卡领金币、补给，另领丝绸 ×2，声望为 0。首航从刘家港去占城或马六甲，花 1 点和 1 补给。</p><p><b>新手</b>　混洗第 12、17 页的六封一星密函，每船发一封。收起求购、临时邀约和缔约承诺，保留常规邀约和同港交换。</p><p><b>标准</b>　混洗全部 12 封，每船发两封，首航前私选一封，另一封暗弃。</p></article>
   <article><h3>回合与季风</h3><p>全局 8 轮，每轮从首席开始顺时针各行动一次。轮到时拿 3 枚行动点并将报价标记翻正，用完或提前结束即传给下家。第 1 轮风平浪静，之后每轮洗混六张事件卡随机抽一张，轮末放回。第 1、3、5 轮换邀约。<b>第 3 轮分工</b>　数一数有船印的首领卡，同港只算一次。商量谁去新港，谁去古里或更西。标准模式第 1、5 轮从第 18 页近海、远洋两叠各翻一张求购，换市时弃旧牌并收回交货标记。末席结束后按第 13 页处理新约、邀约与官厂，再查诏令并推进轮次。</p></article>`}
-  <article><h3>共同胜负</h3><p>${trial ? trialVictory + '三诏依次查官厂、缔约港、商票。按人数看第 9 页。后两诏各须含古里或更西，未达标的诏不再补发御印。' : '至少 2 枚御印，半数复命，过半返航。2 至 5 人须缔约 4/5/5/6 港，含古里或更西。<b>标准</b>　另须全队商票至少 2/3/5/6 张。同港不同船各算一张。票留手边。'}</p></article>
-  <article><h3>个人排名</h3><p>共同胜利后，仅返航者争胜。声望照计，每 3 金币折 1 分（最多 8 分）。3 条线索加 4 分，5 条共加 7 分。三张商票加 3 分，建厂两次加 2 分。达成密函并返航加 6 分。最高分获胜，${trial ? '同分只比独家港（仅本船有印），多者胜。' : '同分依次比独家港（仅本船有印）、线索数、剩余金币，多者胜。'}仍同则并列。</p></article>
+  <article><h3>共同胜负</h3><p>${trial ? trialVictory + '三诏依次查凭证、缔约港、商票。按人数看第 9 页。后两诏各须含古里或更西，未达标的诏不再补发御印。' : '至少 2 枚御印，半数复命，过半返航。2 至 5 人须缔约 4/5/5/6 港，含古里或更西。<b>标准</b>　另须全队商票至少 2/3/5/6 张。同港不同船各算一张。票留手边。'}</p></article>
+  <article><h3>个人排名</h3><p>共同胜利后，仅返航者争胜。声望照计，每 3 金币折 1 分（最多 8 分）。3 条线索加 4 分，5 条共加 7 分。三张商票加 3 分${trial ? '' : '，建厂两次加 2 分'}。达成密函并返航加 6 分。最高分获胜，${trial ? '同分只比独家港（仅本船有印），多者胜。' : '同分依次比独家港（仅本船有印）、线索数、剩余金币，多者胜。'}仍同则并列。</p></article>
 </div>`;
 const originalActions = [
   ['sail', '航行', '每次只走一段相邻航线，航向见第 ' + folio(14) + ' 页。顺风耗 1 补给，逆风耗 2。角色和事件可修正。刘家港往返占城或马六甲至少耗 1 补给，其余航线最低 0。'],
@@ -135,11 +141,14 @@ const originalActions = [
 const actions = trial ? [originalActions[0], ...trialActions,
   ['seal', '复命', trialReport]] : originalActions;
 const rules = `<div class="action-rules">${actions.map(([id, name, description]) => `<div>${symbol(id)}<strong>${name}</strong><p>${description}</p></div>`).join('')}</div>`;
-const actionArt = trial ? ['junk-0', 'sell', 'resupply', 'diplomacy', 'explore', 'build', 'diplomacy'] : ['junk-0', 'buy', 'sell', 'resupply', 'diplomacy', 'explore', 'build', 'diplomacy'];
+const actionArt = trial ? ['junk-0', 'sell', 'resupply', 'diplomacy', 'explore', 'diplomacy'] : ['junk-0', 'buy', 'sell', 'resupply', 'diplomacy', 'explore', 'build', 'diplomacy'];
 const actionCards = actions.map(([id, title, description], index) => card('action-reference', '行动 · 1 行动点',
   product(actionArt[index]), title, `<p>${description}</p>`));
 
-if (trial) actionCards.push(card('reference', '同港玩家 · 速查', symbol('exchange'), '交换', `<p>${trialTrade[5]}</p>`));
+if (trial) actionCards.push(
+  card('reference', '同港玩家 · 速查', symbol('exchange'), '交换', `<p>${trialTrade[5]}</p>`),
+  card('reference', '船匠专用 · 每局一次 · 0 点', product('build'), '修船', `<p>${trialRepair}</p>`)
+);
 
 const branches = ['开局颁诏', '首诏已成', '首诏未成', '第二诏已成', '仅首诏已成', '前两诏皆未成'];
 const props = ['melaka', 'diplomacy', 'explore', 'buy', 'explore', 'junk-4'];
@@ -223,7 +232,7 @@ const directions = [
     '本回合卖出的货放在对应港口卡旁，按件数降价。换人前收回公库。线索、商票放右手边，每船每港各一枚。第 3 张商票多得 1 金。标准局合计全桌商票，马六甲不发票。',
     '海外同港可先议价。每回合正式报价一次，翻扣报价标记。各给金币、补给和一种货，标准可附未签港的承诺。同类相抵后，双方互换免费，单向或仅承诺成交由发起人花 1 点。拒绝或撤回不耗点。'],
   ['04','轮末与返航','emperor',trial ? '推入船印，查到期诏令' : '推印、收邀、查官厂，再批诏',
-    trial ? '末席推印。第 2、5、8 轮末按第 9 页查官厂、缔约港、商票。每诏达标得 1 枚御印。第 6 轮起在刘家港花 1 点交 1 件方物复命，横放角色卡。' :
+    trial ? '末席推印。第 2、5、8 轮末按第 9 页查凭证、缔约港、商票。每诏达标得 1 枚御印。第 6 轮起在刘家港花 1 点交 1 件方物复命，横放角色卡。' :
     `末席完成行动后，推入新船印、翻扣转过的牌。官厂合计达 2 枚，将公共官厂标记放到马六甲港口卡，下轮生效。第 2、5、8 轮末批诏，将御印放在皇帝卡上。`,
     trial ? trialVictory + '达标后，所有返航者公开密函并计分。同分只比独家港数，仍同则并列获胜。' :
     '第 8 轮先查共同使命。公开密函，只有返航者争胜。用声望筹码换算总分，保留金币。平分先比仅自己落印的港数，再比线索、剩余金币。仍同则共同获胜。']
@@ -263,7 +272,7 @@ const quickCards = `<div class="quick-set">${ROLES.map((role, i) => `
       </table>
       <p>2 枚御印，含古里或更西一约。标准商票全桌合计。</p>`}
       <b>达标后 · 仅返航者争胜</b>
-      <p>声望照计，3 金换 1 分，最多 8 分。线索 3 条 +4，5 条共 +7。三港商票 +3，建厂两次 +2。密函达成并返航 +6。</p>
+      <p>声望照计，3 金换 1 分，最多 8 分。线索 3 条 +4，5 条共 +7。三港商票 +3${trial ? '' : '，建厂两次 +2'}。密函达成并返航 +6。</p>
       <p>${trial ? '同分只比独家港，仍同则并列。' : '同分比独家港、线索、金币。'}</p>
     </section>
     <section>
@@ -272,22 +281,23 @@ const quickCards = `<div class="quick-set">${ROLES.map((role, i) => `
       <p><strong>航行</strong>　走一段。顺风耗 1，逆风耗 2。刘家港往返至少耗 1。第 5 轮起向东顺风。</p>
       <p><strong>${trial ? '贸易' : '买入、出售'}</strong>　${trial ? '买或卖 1 件' : '每次 1 件'}，最多 4 件。收购品看标价，其他外来货 3 金。</p>
       <p><strong>缔约</strong>　献礼或免礼。<br><strong>探索</strong>　拿线索和声望。<br>以上两项每船每港各一次。</p>
-      <p><strong>建厂</strong>　${trial ? '海外 2 金，船匠 1 金。' : '马六甲，通常 2 金。'}<br><strong>购买补给</strong>　1 金补 3，上限 8。<br><strong>交换</strong>　同港互换免费，单向 1 点。</p>
+      <p>${trial ? '' : '<strong>建厂</strong>　马六甲，通常 2 金。<br>'}<strong>购买补给</strong>　1 金补 3，上限 8。${trial ? '船匠、轮初友港、丰收各 +1。' : ''}<br><strong>交换</strong>　同港互换免费，单向 1 点。</p>
       <p><strong>复命</strong>　${trial ? `第 6–8 轮在刘家港交 1 件方物（${trialTributes}），+4 声望，横放角色卡。` : '第 6–8 轮回刘家港，按第三诏交差，另花 1 点。'}</p>
       <b>出港前留 1 金币用于下次补给</b>
     </section>
   </article>`).join('')}</div>`;
 
 const missionArt = ['buy','calicut','explore','ceylon','hormuz','mogadishu','sell','build','junk-3','champa','diplomacy','adan'];
-const missionCards = Object.entries(MISSIONS).map(([id,m],i) => {
+const printMissions = trial ? { ...MISSIONS, provision:trialMission } : MISSIONS;
+const missionCards = Object.entries(printMissions).map(([id,m],i) => {
   const [stars, originalHint] = MISSION_GUIDES[id];
-  const hint = trial && id === 'embassy' ? '先看哪些港有国书，再安排沿途缔约。' : originalHint;
+  const hint = trial && id === 'provision' ? trialMission.hint : trial && id === 'embassy' ? '先看哪些港有国书，再安排沿途缔约。' : originalHint;
   const text = trial ? trialWording(m.text) : m.text;
-  return card('mission-card', `${'★'.repeat(stars)} ${['基础','进阶','挑战'][stars-1]} · 密函`,product(missionArt[i]),m.name,
-    `<p>${text.replace('建设两次官厂','建厂两次')}</p><p class="mission-clue">${hint.replace('办外交','缔约').replace('两次建设都在马六甲完成',trial ? '任意海外港可建厂两次' : '在马六甲建厂两次')}</p><p>达成且终局回到刘家港 +${MISSION_POINTS} 分。</p>`);
+  return card('mission-card', `${'★'.repeat(stars)} ${['基础','进阶','挑战'][stars-1]} · 密函`,product(trial && id === 'provision' ? 'sell' : missionArt[i]),m.name,
+    `<p>${text.replace('建设两次官厂','建厂两次')}</p><p class="mission-clue">${hint.replace('办外交','缔约').replace('两次建设都在马六甲完成','在马六甲建厂两次')}</p><p>达成且终局回到刘家港 +${MISSION_POINTS} 分。</p>`);
 });
 const starter = card('reference','开局速查',product('junk-0'),'首航三步',
-  `<p>一、${trial ? '看三封国书，再选密函。' : '看邀约，私读密函。标准先看求购，再选密函。'}</p><p>二、${trial ? "去占城或马六甲，两港都能建厂" : "去占城通商或去马六甲建厂"}，花 1 点、1 补给。</p><p>三、用余下 2 点行动。${trial ? '首诏数全队官厂，先商量谁建第二座。' : '第二轮末全队须在马六甲缔约，建厂次数达到人数。'}</p>`);
+  `<p>一、${trial ? '看三封国书，再选密函。' : '看邀约，私读密函。标准先看求购，再选密函。'}</p><p>二、${trial ? "从刘家港去占城或马六甲" : "去占城通商或去马六甲建厂"}，花 1 点、1 补给。</p><p>三、用余下 2 点行动。${trial ? '首诏数全队凭证，售货或探索都能拿。' : '第二轮末全队须在马六甲缔约，建厂次数达到人数。'}</p>`);
 const homeCard = card('reference','返航速查',symbol('compass'),'回刘家港',
   `<p>看${trial ? '海图上各港的' : '港口卡顶端的'}返航段数。每段 1 点，复命另留 1 点。第 5 轮起回程顺风，通常每段耗 1 补给。</p><p>剩余点数为本回合余点加后续每轮 3 点。留意补给和复命方物。</p>`);
 const demandCards = DEMAND_DECKS.flatMap((ports,i) => ports.map(id => {
@@ -317,11 +327,12 @@ const roleGuide = `<div class="strategy-sheet">
       watch: '八港的线索都算。第 4 条仍算 4 分。若返航时间够，再拿第 5 条，线索分就升到 7 分。'
     } : trial && i === 4 ? {
       ...ROLE_TIPS[i],
-      play: '首航可去占城建厂，之后在马六甲免礼缔约。任一海外港有同港船只剩 0 或 1 补给时，可横置一枚官厂给它补 2。修自己省行动，修别人得 1 声望。'
+      play: '在轮初友港花 1 金可补 5。出海前算好回程，补给够就将修船卡留给同港缺粮的船，帮别人修船还能拿 1 声望。',
+      watch: '自修能省一次补给行动。若拿到「两港双得」，可在马六甲和苏门答腊各卖一件丝绸、探索一次。'
     } : ROLE_TIPS[i];
     return `<article class="role-${i}">
       <div class="strategy-role">${product('role-' + i)}<div><h3>${role.name}</h3><p>${roleText(i)}。</p></div></div>
-      <div class="strategy-letters">${tip.missions.map(id=>`<span>${MISSIONS[id].name}</span>`).join('')}</div>
+      <div class="strategy-letters">${tip.missions.map(id=>`<span>${printMissions[id].name}</span>`).join('')}</div>
       <div><strong>${tip.title}</strong><p>${tip.play}</p></div><p>${tip.watch.replace('仍计建设','仍计建厂次数')}</p>
     </article>`;
   }).join('')}
@@ -345,11 +356,11 @@ kit.innerHTML = (supplement ? [
   page(7, '公库 · 金币与声望', '金色用于交易 · 青色用于计分 · 按面值找换', treasury + `<p class="board-note">金币、声望各 60 枚。可先裁每排左侧 6 枚，按需补裁。分别放在公库两侧，同类筹码可随时等额找换。${trial ? '每 3 金计 1 分，最多 8 分。' : '终局先比总分，同分时保留实有金币比较。'}</p>`),
   page(8, '开局与规则', trial ? '开局翻牌试摆版 · 事件 3 · 凭证 5 · 密函 10、15 · 国书 18' : '2–5 人 · 八轮 · 标准局加第 21 页纪事、第 22–23 页国书', setup + `<div class="court-note"><strong>永乐朝廷 · 第 ${folio(10)} 页</strong>　将皇帝卡放在棋盘旁，${trial ? '三诏按 2、5、8 轮顺序叠放。刘家港只可航行或复命。' : '新手固定立厂、通使、进呈，前诏未成仍按顺序。标准按牌顶分支。'}航行和港口行动各花 1 点。返回刘家港后可留港结束回合。全队进度从开局累计，${trial ? '除刘家港外，其余八港都是海外港。' : '外港指马六甲之外的七个海外港口。'}到期由末位玩家按皇帝卡批复，摆放御印，发放赏赐。${trial ? '无论前诏成败，均按顺序换诏。' : '第三诏要求 1/2/2/3 支船各自复命，声望在行动时发放。'}</div>` + rules + (trial ? `
     <div class="trial-example">
-      <p><b>首轮示例</b>　从刘家港去占城，交 1 补给。卖 1 件丝绸，把占城凭证转到「商票」。再建 1 次厂，把官厂放上角色卡。三件事各花 1 点，换下家。</p>
-      <p><b>四人合作</b>　第 2 轮末，四人分别建了 2、1、1、1 座官厂，合计 5 座。全队拿 1 枚御印，每船补 2 补给，上限 8。</p>
+      <p><b>首轮示例</b>　从刘家港去占城，交 1 补给。卖 1 件丝绸，把占城凭证转到「商票」。再探索，领 1 声望，把同一枚凭证转到「双得」。三件事各花 1 点，换下家。</p>
+      <p><b>四人合作</b>　第 2 轮末，四人分别拿了 2、1、1、0 枚凭证，合计 4 枚。「双得」也只算一枚。全队拿 1 枚御印，每船补 2 补给，上限 8。</p>
       <p><b>同港交换</b>　轮到你时可与同一海外港的船交换实物。抵消同类后，双方都给则免费，单向给付由你花 1 点。详见第 11 页。</p>
     </div>` : '') + '<p class="board-note">港口纪事依据上海中国航海博物馆《郑和船队七次下西洋》改写。诏令任务、商品、数值和八轮顺序为游戏设计。</p>'),
-  page(9, '行动与道具卡', trial ? '七种行动各花 1 点 · 同港交换另见速查' : '行动时选择相应卡牌 · 沿外框裁切', `<div class="card-grid">${actionCards.join('')}</div>`),
+  page(9, '行动与道具卡', trial ? '六种行动各花 1 点 · 另有交换速查和船匠修船卡' : '行动时选择相应卡牌 · 沿外框裁切', `<div class="card-grid">${actionCards.join('')}</div>`),
   trial ? sheets.court(10) : page(10, '大明永乐 · 皇帝与诏令卡', '新手固定用「立厂满剌加」「通使西洋」「进呈方物」 · 标准看牌顶条件', `<div class="card-grid">${courtCards}</div>`),
   trial ? '' : page(11, '列国首领', '每船每港一次 · 献礼或免礼均花 1 行动点 · 全队条件只看轮初友港', `<div class="card-grid">${leaders}</div>`),
   page(12, trial ? '密函' : '密函与邀约牌', trial ? '合并第 15 页密函 · 抽二选一' : '合并第 17 页密函 · 新手只用一星，每船一封 · 标准全部混洗，抽二选一', `<div class="card-grid mission-grid">

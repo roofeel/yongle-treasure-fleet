@@ -138,7 +138,7 @@ function portRow(y,ids){
  line(sx-19,y+20,sx+19,y+20,'#c9a968',.35);diamond(sx,y+20,1.5,'#f2c780');
  if(id==='melaka'){
   rose(sx,y+40,15,.87);
-  txt('建厂后免礼',sx,y+62,5.1,sand,Song);
+  txt('售货后免礼',sx,y+62,5.1,sand,Song);
  }else{
   box(sx-23,y+23,46,46,'#0e2b29cf','#ba9359',.45,1.4);
   scope(()=>{c.setLineDash([1.4,1.3]);box(sx-22,y+24,44,44,null,'#ead096b0',.34,1)});

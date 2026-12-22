@@ -27,16 +27,16 @@ export const trialLetters = Object.entries(DISPATCHES).map(([id, {port, title}])
 });
 
 export const trialGoals = [
-  {round:2, name:'沿途设厂', art:'build', unit:'枚官厂', counts:[2,4,5,6],
-    detail:'数全队角色卡上的官厂。横置的也算，同港可建多次。', reward:'每船 +2 补给，上限 8'},
-  {round:5, name:'通使西洋', art:'diplomacy', unit:'个缔约港', counts:[4,4,5,6],
+  {round:2, name:'开通海路', art:'explore', unit:'枚凭证', counts:[2,3,4,5],
+    detail:'数全队已拿到的港口凭证。同港各船分别算，「双得」只算一枚。', reward:'每船 +2 补给，上限 8'},
+  {round:5, name:'通使西洋', art:'diplomacy', unit:'个缔约港', counts:[5,6,6,7],
     detail:'至少一港在古里或更西。同港有多枚船印也只算一港。', reward:'每船 +2 金'},
   {round:8, name:'满载归朝', art:'sell', unit:'张商票', counts:[2,3,5,6],
     detail:'至少一张来自古里或更西。同港各船的票都算，「双得」也算。', reward:'随后检查共同胜负'}
 ];
 export const trialVictory = '至少 2 枚御印，且过半船队已复命并停在刘家港。';
 export const trialTributes = TRIBUTES.map(id => GOODS[id]).join('、');
-export const trialReport = `第 6–8 轮在刘家港交 1 件方物（${trialTributes}），得 4 声望。横放角色卡，官厂方向不变。每船限一次。`;
+export const trialReport = `第 6–8 轮在刘家港交 1 件方物（${trialTributes}），得 4 声望。横放角色卡。每船限一次。`;
 const seats = [2,3,4,5];
 const countsRow = (label, counts) => `<tr><th>${label}</th>${counts.map(n=>`<td>${n}</td>`).join('')}</tr>`;
 export const trialGoalTable = `<table><thead>${countsRow('人数', seats)}</thead><tbody>
@@ -54,7 +54,7 @@ function court(card, product) {
     <section><h3>按人数读一列</h3>${trialGoalTable}
       <p>第 5、8 轮各须含古里或更西。<br>范围为古里、忽鲁谟斯、亚丁、木骨都束。</p></section>
     <section><h3>批诏时只查当期</h3>
-      <p>把三诏依次叠放，「沿途设厂」朝上。进度从开局累计。轮末推印后，达标就把 1 枚御印放到皇帝卡上，领取牌面奖励。未达标无赏。移走本诏，照常继续。</p>
+      <p>把三诏依次叠放，「开通海路」朝上。进度从开局累计。轮末推印后，达标就把 1 枚御印放到皇帝卡上，领取牌面奖励。未达标无赏。移走本诏，照常继续。</p>
       <h3>终局只数御印和船</h3>
       <p>例如四人已拿两印，还要有三艘船停在刘家港且各自横放了角色卡。已复命又出海的船，回港后才算。达标后，所有返航者都可争胜。</p>
       <p><strong>复命方物</strong>　${trialTributes}，交任一件。</p></section>
@@ -63,7 +63,7 @@ function court(card, product) {
 
 export const trialSetup = `
   <article><h3>开局翻三封国书</h3>
-    <p>拼好海图，随机选首席。每人抽角色，按卡领取资源，再领丝绸 ×2、船棋、同色标记和速查卡。船棋放刘家港，角色卡竖放，港口凭证先放一旁。</p>
+    <p>拼好海图，随机选首席。每人抽角色，按卡领取资源，再领丝绸 ×2、船棋、同色标记和速查卡。船棋放刘家港，角色卡竖放，凭证先放一旁。船匠另领第 8 页修船卡。</p>
     <p>海峡、印度洋、西部各翻一封国书，放对应港，整局留在原处。合洗第 10、15 页密函，每人抽二选一，另一封暗弃。</p></article>
   <article><h3>每轮翻一张事件</h3>
     <p>事件背面朝上放在海图八格。「风平浪静」放 1，「归航风浪」放 8，其余混洗放 2–7。按序翻开，只有刚翻的牌生效。前四轮向西顺风，后四轮向东顺风。</p>
@@ -90,7 +90,7 @@ const guide = supplement => `
         <p>重复卖货照常收款，不再转动凭证。横放角色卡表示已复命，船棋始终留在实际位置。</p></article>
       <article><h3>按格翻事件</h3>
         <p>「风平浪静」放 1，「归航风浪」放 8，中间六张洗混，全部盖住。每轮翻下一格，数字最大的明牌就是本轮事件。只执行这张牌。</p>
-        <p>每轮从固定首席顺时针行动，每人 3 点。第 2、5、8 轮末依次查官厂、缔约港、商票。每达成一诏得一枚御印。</p></article>
+        <p>每轮从固定首席顺时针行动，每人 3 点。第 2、5、8 轮末依次查凭证、缔约港、商票。每达成一诏得一枚御印。</p></article>
     </div>
     <p><b>共同胜利</b>　${trialVictory}第 6–8 轮在刘家港花 1 点交 1 件方物复命，得 4 声望。详见完整包第 9 页。</p>
     ${supplement ? '<p><b>补印范围</b>　仅含速查、国书、事件。首次试玩需完整物料包及八张海图。</p>'
@@ -101,10 +101,9 @@ const guide = supplement => `
 
 export const trialActions = [
   ['coin', '贸易', '买或卖 1 件，货舱上限 4 件。本港特产不能卖回，收购品按标价，其余外来货 3 金。每船在每个海外港首次售货拿 1 张商票。此时卖出国书指定货，加领绿栏金币。'],
-  ['supply', '购买补给', '付 1 金领 3 补给，上限 8。轮初已有船印的港口多领 1，丰收之年再多领 1。'],
+  ['supply', '购买补给', '付 1 金领 3 补给。船匠、轮初友港、丰收之年各多领 1，可叠加，上限 8。'],
   ['seal', '缔约', '每船每港一次。按海图所示献礼或免礼，放船印。上排无印时再看国书红栏，见第 11 页。'],
-  ['book', '探索', '每船每港一次。得 1 声望和该港线索。已有商票时把凭证转为「双得」。'],
-  ['hammer', '建厂', '除刘家港外均可。付 2 金（船匠 1 金），放 1 枚官厂到自己角色卡上。每船最多两枚，可同港。每次任选 2 声望，或 1 声望和 2 补给。']
+  ['book', '探索', '每船每港一次。得 1 声望和该港线索。已有商票时把凭证转为「双得」。']
 ];
 
 export const trialTrade = [
@@ -128,15 +127,21 @@ export function trialPort(id) {
     buyText: GOODS[port.good] + ' ' + port.buy + ' 金',
     sellText: GOODS[port.gift] + ' ' + port.sell + ' 金',
     offering: GOODS[port.gift], giftFame: award(id, port.fame),
-    waiver: trialWording(leader.sharedNeed || leader.need),
+    waiver: id === 'melaka' ? '本船在马六甲售过货' : trialWording(leader.sharedNeed || leader.need),
     waiverFame: award(id, port.fame, true), gold: returnsGold(id),
     distance: homewardRoute({version:13}, id).length - 1
   };
 }
 
 export const trialPay = [
-  [8,6,0], [7,5,0], [12,5,0], [8,5,1], [8,5,0]
+  [8,5,0], [8,5,1], [12,5,0], [8,5,1], [8,5,0]
 ];
+
+export const trialRepair = '轮到你时，在海外港可选一艘补给为 0 或 1 的同港船（含自己），为它补 2。帮别人修船，自己另得 1 声望。用后翻扣此卡。';
+export const trialMission = {
+  name:'两港双得', text:'在两个不同海外港分别完成售货和探索。',
+  hint:'把两枚港口凭证转到「双得」。'
+};
 
 function credential(name, mark, sample = false) {
   return `<div class="${sample ? 'sample-pass' : 'cut trial-pass'}">
@@ -145,13 +150,12 @@ function credential(name, mark, sample = false) {
   </div>`;
 }
 
-export function trialProofs(names, marks, seal, proof) {
+export function trialProofs(names, marks, seal) {
   return marks.map((mark,i) => `<article class="trial-kit role-${i}">
     <section><b>${mark}</b>${seal(i).repeat(8)}</section>
-    <section>${proof('work','建厂','官厂').repeat(2)}</section>
     ${names.map(name=>credential(name,mark)).join('')}
   </article>`).join('') +
-    '<p class="board-note">每人 8 枚船印、2 枚官厂和 8 枚港口凭证。凭证先放一旁。首次售货或探索时拿取对应港，读最上边的字。两项都做过就转到「双得」。</p>';
+    '<p class="board-note">每人 8 枚船印和 8 枚港口凭证。凭证先放一旁。首次售货或探索时拿取对应港，读最上边的字。两项都做过就转到「双得」。</p>';
 }
 
 export function trialSheets({page, card, product, regionNames}) {

@@ -324,7 +324,6 @@ header p span { font:700 14pt var(--song); color:var(--ink); }
 .trial-kit { display:flex; height:32mm; align-items:center; justify-content:center; gap:1mm; }
 .trial-kit section:first-child { display:grid; grid-template-columns:repeat(4,11mm); }
 .trial-kit section:first-child > b:first-child { grid-column:1/-1; font-size:9pt; background:var(--suit); color:white; text-align:center; }
-.trial-kit section + section { width:18mm; }
 :is(.trial-pass,.sample-pass) { flex:none; width:25mm; height:25mm; position:relative; text-align:center; background:#fff5da; }
 :is(.trial-pass,.sample-pass) span { display:block; position:absolute; width:16mm; left:4.2mm; top:.45mm; font:700 9pt/4.3mm var(--song); color:white; background:#995016; transform-origin:center 11.75mm; }
 :is(.trial-pass,.sample-pass) span:nth-child(2) { transform:rotate(90deg); background:#125d55; }
