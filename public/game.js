@@ -56,7 +56,8 @@ export function currentEvent(game) {
   } : event;
 }
 
-export const CURRENT_VERSION = 12;
+export const CURRENT_VERSION = 13;
+export const hasGrainRelief = game => Boolean(game?.court && game.version < 13);
 export const chronicles = game => game?.version >= 11 && game.mode === 'standard';
 export const farOrder = game => chronicles(game) && game.round >= 5 ? game.demand?.[1] : null;
 export const envoyPort = game => chronicles(game) && game.round >= 5 ? game.invited[2] : null;
@@ -377,7 +378,7 @@ export function describe(game, action) {
       return allowed('回港复命', `1 行动点 · +${council(game) ? 4 : 3} 声望`, reportReason(game, player, action.good));
     case 'relief':
       return allowed('请调官粮', '不耗行动点 · +3 补给 · 总分 −2',
-        !game.court ? '旧版航程不可请粮' : player.relief ? '本船已请过官粮' : player.supplies > 1 && '补给降至 1 或 0 时可请粮');
+        !hasGrainRelief(game) ? '本局不可请调官粮' : player.relief ? '本船已请过官粮' : player.supplies > 1 && '补给降至 1 或 0 时可请粮');
     case 'end':
       return allowed('结束回合', '', '');
     default:

@@ -1,6 +1,6 @@
 // Compare confirmed snapshots, never UI renders. Each item links to its live detail panel.
 import { currentDispatch } from './dispatches.js';
-import { chapter, farOrder, active, GOODS, currentEvent, describe, factoryActive, hasReturned, homePort, objectives, PORTS, wind } from './game.js';
+import { chapter, farOrder, active, GOODS, currentEvent, describe, factoryActive, hasGrainRelief, hasReturned, homePort, objectives, PORTS, wind } from './game.js';
 import { campaign, LETTER_REWARD, missionDone, relation } from './campaign.js';
 import { EDICTS, progress, TRIBUTES } from './court.js';
 import { allies, council, LEADERS } from './leaders.js';
@@ -202,8 +202,10 @@ export function bulletins(before, game, viewerId = null) {
       if (p.discoveries.length > old.discoveries.length) add('fleet-list','explore','解锁永乐纪事',p.name + '探索了' + names(p.discoveries.slice(old.discoveries.length)) + '。',20);
       if (p.markets?.length >= 3 && old.markets.length < 3) add('fleet-list','sell','三港商路已开通',p.name + '在三个外港售货，额外获得 1 金币。',35);
       if (p.supplies<=1 && old.supplies>1 && !hasReturned(game,p) && (viewerId===null || viewerId===p.id)) {
-        add(court && !p.relief ? 'court' : 'fleet-list','resupply',p.name + ' · 补给偏低',
-          `仅余 ${p.supplies} 份补给。` + (court && !p.relief ? '可向永乐帝请调官粮。' : '请在港口补给。'),70);
+        const grainAvailable = hasGrainRelief(game) && !p.relief;
+        const tip = grainAvailable ? '可向永乐帝请调官粮。' : p.gold ? '在港口花 1 行动点和 1 金币补给。' : '可先卖货或与同港船队交换。';
+        add(grainAvailable ? 'court' : 'fleet-list','resupply',p.name + ' · 补给偏低',
+          `仅余 ${p.supplies} 份补给。` + tip,70);
       }
     }
   }

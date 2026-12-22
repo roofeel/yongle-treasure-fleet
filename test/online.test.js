@@ -5,6 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../server.js';
+import { CURRENT_VERSION } from '../public/game.js';
 
 test('联机身份、版本冲突、房间持久化和新一局', async (t) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'seven-seas-test-'));
@@ -90,7 +91,7 @@ test('联机身份、版本冲突、房间持久化和新一局', async (t) => {
   })));
   assert.deepEqual(concurrent.map((response) => response.status).sort(), [200, 409]);
   const synced = await api('state', { code, token: guests[0].token });
-  assert.equal(synced.game.version, 12);
+  assert.equal(synced.game.version, CURRENT_VERSION);
   assert.equal(synced.game.dispatchId,snapshot.game.dispatchId);
   assert.ok(synced.game.dispatchId);
   assert.ok(!Object.hasOwn(synced.game,'dispatchSchedule'));

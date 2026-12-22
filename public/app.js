@@ -6,7 +6,7 @@ import { campaign, fixedOrder, DEMAND_BONUS, hasChampaRoute, INVITATION_REGIONS,
 import { EXCHANGE_REPLIES, exchangeCost } from './exchange.js';
 import { LEADERS, roleRules, roleTip, council, signed, allies, requirement, award, returnsGold } from './leaders.js';
 import {
-  canHost, chapter, chronicles, envoyPort, farOrder, squall, GOODS, PORTS, DEPARTURE_PORT, hasDeparture, hasReturned, homePort, ROLES, currentEvent, active, applyAction, cargoCount, createGame, CURRENT_VERSION, receiptGoal,
+  canHost, chapter, chronicles, envoyPort, farOrder, squall, GOODS, PORTS, DEPARTURE_PORT, hasDeparture, hasGrainRelief, hasReturned, homePort, ROLES, currentEvent, active, applyAction, cargoCount, createGame, CURRENT_VERSION, receiptGoal,
   buildCount, factoryActive, describe, neighbors, objectives, returnPlan, score, scoreParts, soleTreaties, wind
 } from './game.js';
 import { EDICTS, HISTORY, SCENARIO, TRIBUTES, VOYAGES, foreignCharts, progress, sealCount } from './court.js';
@@ -833,7 +833,7 @@ function cargoSlots(player, forSale = false) {
 function scoreSummary(player) {
   const parts = scoreParts(player);
   const labels = { fame:'声望', gold:'财富', charts:'线索', trade:'商路', builds:'建设', relief:'请粮' };
-  return Object.entries(parts).map(([id,points]) => labels[id] + ' ' + points).join(' · ');
+  return Object.entries(parts).filter(([id,points]) => id !== 'relief' || points).map(([id,points]) => labels[id] + ' ' + points).join(' · ');
 }
 
 function fleetLedger(game, player) {
@@ -975,7 +975,7 @@ function courtPanel(game) {
     <div class="writ-goals">${requirements}</div>
     <div class="letter-award">${icon('seal')}达标赐御印 ×${court.current === 'amends' ? 2 : 1}<span>${reward}</span></div>
     ${submit}
-    ${!game.result ? `<button class="action-card grain" data-action="relief"${canAct && relief.enabled ? '' : ' disabled'}>
+    ${hasGrainRelief(game) && !game.result ? `<button class="action-card grain" data-action="relief"${canAct && relief.enabled ? '' : ' disabled'}>
       ${renderAsset('resupply')}<span><strong>请调官粮</strong><small>${relief.reason || relief.detail}</small></span>
     </button>` : ''}
     <details class="fleet-history"><summary>永乐纪事 · 满剌加为何设官厂？</summary><p>${HISTORY}${hasDeparture(game) ? '本局从中国太仓刘家港启程，简化初次出海航段。' : SCENARIO}</p></details>
@@ -1024,7 +1024,7 @@ function ruleBook(game) {
       ${guide('sell','贸易 · 货舱上限 4 件',`买入本港特产，点货舱格出售外地货物。优先收购按港口标价，其余外来货物基价 3 金币。${fixed ? '本船本回合在同港重复出售同类货物，每件基价递减 1，最低 1 金币。换人恢复原价。' : '同轮同港每售出一件同类货物，后续基价减 1，最低 1 金币。'}${v3 ? '本船首次在第三个不同外港售货，另得 1 金币。' : ''}`)}
       ${expanded && !beginner ? guide('buy','商会求购','第 1、5 轮近海、远洋各翻一张新牌。每船在有效期内首次向该港出售指定商品，多得 2 金币。点顶部轮次可查看两港及本船领取情况。') : ''}
       ${guide('diplomacy','出使 · 一港各一次',`每船在每港可外交一次、探索一次。外交${v3 ? '可献礼或免礼缔约' : '需交指定礼品'}，得 1 枚印章和声望。探索得 1 条线索和声望。`)}
-      ${guide('resupply','补给 · 上限 8 份',`支付 1 金币获得 3 补给，丰收之年再加 1。马六甲累计建设 2 次后，${fixed ? '从下轮起' : ''}当地补给加 1。${newer ? '友港补给也加 1，与官厂加成不叠加。' : ''}`)}
+      ${guide('resupply','补给 · 上限 8 份',`停在海外港口时，花 1 行动点和 1 金币获得 3 补给。丰收之年再加 1。马六甲累计建设 2 次后，${fixed ? '从下轮起' : ''}当地补给加 1。${newer ? '友港补给也加 1，与官厂加成不叠加。' : ''}`)}
       ${guide('build','建设 · 仅限马六甲',`通常支付 2 金币，获得 2 声望和 1 次建设贡献。每船最多建设 ${v3 ? 2 : 3} 次。`)}
       ${workshop ? guide('build','船匠 · 外港修船','建过官厂后，每局一次，在自己的回合打开「船务」。同港补给仅 0 或 1 的船可获 2 补给。若援修他船，船匠另得 1 声望。修船不花行动点，官厂照常计分。') : ''}
       ${newer ? guide('buy','同港交换',workshop ? '海外同港，每回合可提议一次。双方实际互换物资免费，单向赠送或只谈承诺成交花 1 点。金币、补给和货物按净转移计算。拒绝或撤回不耗点，不能再报。' + (beginner ? '' : '标准局可附外交承诺，公开记录，自行履行。') : beginner ? '在海外同港，每回合可提议交换一次金币、补给和货物。成交仅发起方花 1 点。' : '每回合可向同港船队提议一次，交换商品、补给、金币或外交承诺。对方同意后，发起方花 1 行动点。承诺公开记录，由船长自行履行。') : ''}`],
@@ -1041,7 +1041,7 @@ function ruleBook(game) {
       ${beginner ? guide('leader-ceylon','第 5 轮末 · 通使西洋',EDICTS.envoy.task + '达成后全员金币加 2。') : guide('leader-ceylon','第 5 轮末 · 通使或勘察',`首诏达成则通使西洋，${EDICTS.envoy.task}否则勘察海道，${EDICTS.survey.task}达成后全员金币加 2。`)}
       ${guide('emperor','第 6–8 轮 · 回' + home + '复命',beginner ? '进呈方物。每支复命船交出一件香料、宝石、瓷器、珍珠或乳香。' : `完成第二诏须进呈一件香料、宝石、瓷器、珍珠或乳香。仅完成首诏须亲自探索两个外港，呈报海图并保留线索。两诏均未成，须同一船图物并呈。`)}
       <p>点永乐帝花 1 行动点复命。${v3 ? '每船限一次，各得 4 声望。至少半数船队须分别满足条件并复命。' : '全队限一次，呈交者立即得 3 声望。'}每道诏令在期限末达成得 1 枚御印${beginner ? '' : '，「将功补过」得 2 枚'}。</p>
-      ${guide('resupply','请调官粮 · 每船每局一次','补给剩 0 或 1 时可向皇帝请粮。立即获得 3 补给，不耗行动点，个人总分扣 2 分。')}
+      ${hasGrainRelief(game) ? guide('resupply','请调官粮 · 每船每局一次','补给剩 0 或 1 时可向皇帝请粮。立即获得 3 补给，不耗行动点，个人总分扣 2 分。') : ''}
       ${link('court','查看当前诏令')}`]] : []),
     ['players', expanded ? '角色与秘籍' : '五种角色', ROLES.map((role, i) => {
       const line = guide('role-' + i, role.name + ' · ' + role.vessel, v3 ? roleRules(game)[i] : role.text, renderAsset('junk-' + i,'rule-ship'));
@@ -1058,7 +1058,7 @@ function ruleBook(game) {
       ${guide(departure ? DEPARTURE_PORT : 'melaka','共同使命 · 须全部达成',`${court ? '获得至少 2 枚永乐帝御印。' : '外交印章至少比玩家数多 1 枚，官厂建设次数至少等于玩家数。'}${v3 ? '2、3、4、5 人局分别须缔约 4、5、5、6 个不同港口，含古里或更西至少一港。至少半数船队复命。' : '至少在 3 个港口完成外交。'}第 8 轮末须有超过半数的船队返回${home}。`)}
       ${tradeGoal ? guide('sell','标准 · 全队商票',`${game ? '本局合计至少 ' + tradeGoal + ' 张。' : '2 至 5 人分别需要 2、3、5、6 张。'}每船首次在一座外港售货得 1 张，马六甲除外。不同船在同港各算一张，同一船重复卖不再拿票。商票留给个人计分。`) : ''}
       ${guide('junk-0','个人胜负','共同使命失败，全员落败。成功后，已返航者中积分最高的船队获胜。' + (fixed ? '同分依次比较独家缔约港数、线索数、剩余金币原数，多者胜。独家指仅本船缔约。三项都相同才共享胜利。' : v3 ? '同分比较独家缔约港数，即只有本船缔约的港口数。仍同分则共享胜利。' : '同分按入席顺序决定。'))}
-      ${guide('sell','积分换算',expanded ? '声望按原数计分。每 3 金币得 1 分，最多 8 分。线索 3 条得 4 分，5 条共得 7 分。三港商票加 3 分，建两次官厂加 2 分。请粮扣 2 分。' : '每点声望得 1 分。每 3 金币折 1 分，最多 6 分。至少 3 条线索加 4 分。' + (court ? '曾请调官粮扣 2 分。' : ''))}
+      ${guide('sell','积分换算',(expanded ? '声望按原数计分。每 3 金币得 1 分，最多 8 分。线索 3 条得 4 分，5 条共得 7 分。三港商票加 3 分，建两次官厂加 2 分。' : '每点声望得 1 分。每 3 金币折 1 分，最多 6 分。至少 3 条线索加 4 分。') + (hasGrainRelief(game) ? '曾请调官粮扣 2 分。' : ''))}
       ${newer ? guide('diplomacy','密封使命 · 额外 6 分',`点棋盘右上角「密函」私下拆阅。完成使命且终局返回${home}，另得 6 分。联机时只能查看自己的使命，终局公开。`) : ''}
       ${link('voyage','查看本局目标')}`]
   ];

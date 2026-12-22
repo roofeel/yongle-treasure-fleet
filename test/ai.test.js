@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { createApp } from '../server.js';
-import { active, applyAction, createGame } from '../public/game.js';
+import { active, applyAction, createGame, CURRENT_VERSION } from '../public/game.js';
 import { computerAction, decisionSeat } from '../public/opponent.js';
 
 test('两种模式，2–5 艘电脑船均能独立完成八轮，不依赖未来牌序与其他密函', () => {
@@ -97,7 +97,7 @@ test('Streamable HTTP 客户端与真人同局，隔离密函、座次、版本�
   assert.ok(!JSON.stringify(start).includes(ai.bearer.split('.')[1]));
   assert.ok(!start.game.players[1].missionChoices);
   const state = await call('fleet_state');
-  assert.equal(state.version,12);
+  assert.equal(state.version,CURRENT_VERSION);
   assert.ok(state.dispatch.text);
   assert.equal(state.dispatch.port,start.game.invited[0]);
   assert.ok(!Object.hasOwn(start.game,'dispatchSchedule'));

@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { active, applyAction, createGame, describe, returnPlan, ROLES, scoreParts } from '../public/game.js';
+import { active, applyAction, createGame, CURRENT_VERSION, describe, returnPlan, ROLES, scoreParts } from '../public/game.js';
 import { BASIC_MISSIONS, MISSIONS } from '../public/campaign.js';
 import { ROLE_TIPS } from '../public/leaders.js';
-import { computerAction } from '../public/opponent.js';
+import { choices, computerAction } from '../public/opponent.js';
 
-function setup(role, mission, size = 4) {
-  const game = createGame(Array.from({length:size}, (_,id) => ({id,name:String(id)})), () => 0, 8, 'beginner');
+function setup(role, mission, size = 4, version = 8) {
+  const game = createGame(Array.from({length:size}, (_,id) => ({id,name:String(id)})), () => 0, version, 'beginner');
   Object.assign(active(game), {role,mission});
   return game;
 }
@@ -51,6 +51,25 @@ test('末轮仅剩返航和复命行动点时，电脑请粮后仍能复命', ()
   }
   assert.equal(game.players[0].reported,true);
   assert.equal(scoreParts(game.players[0]).relief,-2);
+});
+
+test('新版船队缺粮时只能用现有补给方式，电脑预留行动点后能返航复命', () => {
+  let game = setup(1,'market',2,CURRENT_VERSION);
+  game.round = 8;
+  game.court.current = 'tribute';
+  Object.assign(active(game), {port:'melaka',supplies:0,gold:1,cargo:{spice:1}});
+  assert.ok(!choices(game, active(game).id).some(move => move.action.type === 'relief'));
+  assert.throws(() => play(game,'relief'), /本局不可请调官粮/);
+  assert.throws(() => play(game,sail('liujiagang')), /补给不足/);
+  const refuel = computerAction(game);
+  assert.equal(refuel.type,'resupply');
+  game = play(game,refuel);
+  assert.equal(game.ap,2);
+  assert.equal(active(game).gold,0);
+  assert.equal(active(game).supplies,3);
+  game = play(game,sail('liujiagang'),{type:'report',good:'spice'});
+  assert.ok(game.players[0].reported);
+  assert.equal(scoreParts(game.players[0]).relief,0);
 });
 
 test('手册各角色至少有一封新手密函，都指挥使的减耗和返航例子符合规则', () => {

@@ -191,8 +191,7 @@ header p span { font:700 14pt var(--song); color:var(--ink); }
 .proof strong { font-size:8.5pt; }
 .proof small { font-size:7.5pt; }
 .proof.receipt { color:#693b0b; background:#f8e5bb; }
-.proof.work,.proof.relief { background:var(--suit); color:#fff8dc; height:11mm; width:21mm; }
-.proof.relief { background:#631e15; }
+.proof.work { background:var(--suit); color:#fff8dc; height:11mm; width:21mm; }
 .token-line p { margin-left:4mm; font-size:8pt; }
 .money { display:grid; grid-template-columns:repeat(12,22mm); width:264mm; margin:0 auto 3mm; }
 .cash { height:16mm; display:grid; grid-template-columns:10mm 9mm; align-content:center; justify-content:center;

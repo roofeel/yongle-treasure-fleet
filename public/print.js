@@ -28,7 +28,7 @@ const roles = ROLES.map((role, i) => card('role role-' + i, role.vessel, product
 const references = [
   ['flag', '当轮顺序', '八轮都从第一席开始，按座次各用 3 点。末席结束后，推入新印、翻扣转过的邀约，检查官厂与诏令。'],
   ['seal', '共同使命', '2 枚御印，缔约 4/5/5/6 港，含古里或更西。半数复命，过半返航。标准另需商票 2/3/5/6 张。'],
-  ['star', '个人得分', '声望照计。3 金折 1 分，上限 8。线索 3 条 +4，5 条共 +7。三张商票 +3，建厂两次 +2。完成密函并返航 +6，请粮 −2。']
+  ['star', '个人得分', '声望照计。3 金折 1 分，上限 8。线索 3 条 +4，5 条共 +7。三张商票 +3，建厂两次 +2。完成密函并返航 +6。']
 ].map(([icon, title, text]) => card('reference', '速查卡', symbol(icon), title, `<p>${text}</p>`));
 
 const eventRenders = ['junk-0', 'junk-1', 'wind', 'sell', 'resupply', 'diplomacy'];
@@ -82,7 +82,7 @@ const seal = i => `<b class="cut ship-seal role-${i}">${shipMarks[i]}</b>`;
 const proof = (kind, label, title) => `<div class="cut proof ${kind}"><small>${label}</small><strong>${title}</strong></div>`;
 const shipSets = ROLES.map((role,i) => `<article class="token-set role-${i}">
   <div class="token-line"><h3>${role.name}<small>外交印 ×8</small></h3>${repeat(8,seal(i))}
-    ${repeat(2,proof('work','建设','官厂'))}${proof('work','已复命','+4 声望')}${proof('relief','已请粮','−2 分')}
+    ${repeat(2,proof('work','建设','官厂'))}${proof('work','已复命','+4 声望')}
     ${repeat(2,proof('delivery','交货',shipMarks[i]))}
   </div>
   <div class="token-line">${harborList.map(name=>proof('chart','线索',name)).join('')}
@@ -100,7 +100,7 @@ const setup = `<div class="rule-set">
   <article><h3>开局</h3><p>摆好海图和八对港口、首领卡，随机选首席。每人抽角色，领船棋、第 6 页标记和第 19 页速查卡。按角色卡领金币、补给，另领丝绸 ×2，声望为 0。首航从刘家港去占城或马六甲，花 1 点和 1 补给。</p><p><b>新手</b>　混洗第 12、17 页的六封一星密函，每船发一封。收起求购、临时邀约和外交承诺，保留常规邀约和同港交换。</p><p><b>标准</b>　混洗全部 12 封，每船发两封，首航前私选一封，另一封暗弃。</p></article>
   <article><h3>回合与季风</h3><p>全局 8 轮，每轮从首席开始顺时针各行动一次。轮到时拿 3 枚行动点并将报价标记翻正，用完或提前结束即传给下家。第 1 轮风平浪静，之后每轮洗混六张事件卡随机抽一张，轮末放回。第 1、3、5 轮换邀约。<b>第 3 轮分工</b>　数一数有船印的首领卡，同港只算一次。商量谁去新港，谁去古里或更西。标准模式第 1、5 轮从第 18 页近海、远洋两叠各翻一张求购，换市时弃旧牌并收回交货标记。末席结束后按第 13 页处理新约、邀约与官厂，再查诏令并推进轮次。</p></article>
   <article><h3>共同胜负</h3><p>至少 2 枚御印，半数复命，过半返航。2 至 5 人须缔约 4/5/5/6 港，含古里或更西。<b>标准</b>　另须全队商票至少 2/3/5/6 张。同港不同船各算一张，票留手边。</p></article>
-  <article><h3>个人排名</h3><p>共同胜利后，仅返航者争胜。声望照计，每 3 金币折 1 分（最多 8 分）。3 条线索加 4 分，5 条共加 7 分。三张商票加 3 分，建设两次加 2 分。请过官粮扣 2 分。达成密封使命并返航加 6 分。最高分获胜，同分依次比独家港（仅本船有印）、线索数、剩余金币原数，多者胜。仍同则并列。</p></article>
+  <article><h3>个人排名</h3><p>共同胜利后，仅返航者争胜。声望照计，每 3 金币折 1 分（最多 8 分）。3 条线索加 4 分，5 条共加 7 分。三张商票加 3 分，建设两次加 2 分。达成密封使命并返航加 6 分。最高分获胜，同分依次比独家港（仅本船有印）、线索数、剩余金币原数，多者胜。仍同则并列。</p></article>
 </div>`;
 const actions = [
   ['sail', '航行', '每次只走一段相邻航线，航向见第 14 页。顺风耗 1 补给，逆风耗 2。角色和事件可修正。刘家港往返占城或马六甲至少耗 1 补给，其余航线最低 0。'],
@@ -131,9 +131,7 @@ const decrees = Object.values(EDICTS).map((e,i) => card('edict', `第 ${e.rounds
 const courtCards = [
   card('edict', '朝廷 · 非玩家角色', product('emperor'), '明成祖朱棣',
     '<p>第 2、5、8 轮末批复。达成得御印 1 枚，将功补过得 2 枚。失期无赏。标准按牌顶选诏，新手固定立厂、通使、进呈。</p>'),
-  ...decrees,
-  card('reference', '每船每局一次 · 0 行动点',product('resupply'),'请调官粮',
-    '<p>轮到自己且补给剩 0 或 1 时可请粮。立即获得 3 补给，个人总分扣 2 分。将已请粮标记放上角色卡。</p>')
+  ...decrees
 ].join('');
 
 const leaders = Object.entries(LEADERS).map(([id, l]) => {
@@ -232,7 +230,7 @@ const quickCards = `<div class="quick-set">${ROLES.map((role, i) => `
       </table>
       <p>2 枚御印，含古里或更西一约。标准商票全桌合计。</p>
       <b>达标后 · 仅返航者争胜</b>
-      <p>声望照计，3 金换 1 分，最多 8 分。线索 3 条 +4，5 条共 +7。三港商票 +3，建厂两次 +2。密函达成 +6，请粮 −2。</p>
+      <p>声望照计，3 金换 1 分，最多 8 分。线索 3 条 +4，5 条共 +7。三港商票 +3，建厂两次 +2。密函达成并返航 +6。</p>
       <p>同分比独家港、线索、金币。</p>
     </section>
     <section>
@@ -243,7 +241,7 @@ const quickCards = `<div class="quick-set">${ROLES.map((role, i) => `
       <p><strong>出使</strong>　献礼或免礼缔约。<br><strong>探索</strong>　拿线索和声望。<br>以上两项每船每港各一次。</p>
       <p><strong>建厂</strong>　马六甲，通常 2 金。<br><strong>补给</strong>　1 金补 3，上限 8。<br><strong>交换</strong>　同港互换免费，单向成交 1 点。</p>
       <p><strong>复命</strong>　第 6–8 轮回刘家港，按第三诏交差，另花 1 点。</p>
-      <b>补给 ≤1 可请粮 +3，0 点，每局一次</b>
+      <b>出港前留 1 金币用于下次补给</b>
     </section>
   </article>`).join('')}</div>`;
 
@@ -278,7 +276,7 @@ const roleGuide = `<div class="strategy-sheet">
 </div>`;
 
 kit.innerHTML = [
-  page(1, '航海棋盘', '第十二版 · A4 横向 · 按实际大小打印', printMap + roundTrack + `<p class="board-note">${HISTORY}从刘家港出发，船棋放在对应港口。</p>`),
+  page(1, '航海棋盘', '第十三版 · A4 横向 · 按实际大小打印', printMap + roundTrack + `<p class="board-note">${HISTORY}从刘家港出发，船棋放在对应港口。</p>`),
   page(2, '角色卡与速查卡', '沿外框裁切', `<div class="card-grid">${[...roles, ...references].join('')}</div>`),
   page(3, '季风事件卡', '六张 · 同一纸面单面打印', `<div class="card-grid">${eventCards.join('')}${card('reference', '事件提示', symbol('letter'), '临时邀约',
     '<p>仅标准模式。摆出「来信已用」标记。第 2 轮从海峡、第 3–4 轮从印度洋、第 5–6 轮从西部未展示的牌中抽 1 张，压在事件牌旁。同轮同奖，探索可免礼。轮末将邀约退回牌库，保留标记。</p>')}${card('reference', '事件提示', symbol('wind'), '抽牌',
@@ -286,9 +284,9 @@ kit.innerHTML = [
   page(4, '港口卡', '探索后读出永乐纪事 · 特产不可在原港出售', `<div class="card-grid">${portCards}</div>`),
   page(5, '宝船棋与标记', '沿实线裁切 · 沿虚线折叠', `<p class="assembly">把同色船面沿中线背对背折叠，底座向外翻开，立在角色卡旁。平面船棋放在海图或停泊卡上。轮到谁，谁领取 3 枚行动点。</p><div class="standee-row">${standees}</div><div class="counter-row">${counters}</div>
     <div class="flat-row"><span>平面船棋<br>海图或停泊卡</span>${flatShips}</div><div class="calibration">打印校准 · 两端间距 50 mm</div>`),
-  page(6, '五色船印与港口凭证', '每人按角色裁一套 · 左侧待用，右侧已得', shipSets + '<p class="board-note">每套含 8 枚船印、2 枚官厂、复命与请粮各 1 枚、2 枚交货标记、8 条线索和 7 张商票。交货标记放在求购卡对应角色格。已得线索、商票放手边。马六甲不发商票。</p>'),
+  page(6, '五色船印与港口凭证', '每人按角色裁一套 · 左侧待用，右侧已得', shipSets + '<p class="board-note">每套含 8 枚船印、2 枚官厂、复命 1 枚、2 枚交货标记、8 条线索和 7 张商票。交货标记放在求购卡对应角色格。已得线索、商票放手边。马六甲不发商票。</p>'),
   page(7, '公库 · 金币与声望', '金色用于交易 · 青色用于计分 · 按面值找换', treasury + '<p class="board-note">金币、声望各 60 枚。可先裁每排左侧 6 枚，按需补裁。分别放在公库两侧，同类筹码可随时等额找换。终局先比总分，同分时保留实有金币比较。</p>'),
-  page(8, '开局与规则', '2–5 人 · 八轮 · 标准局加第 21 页纪事、第 22–23 页国书', setup + `<div class="court-note"><strong>永乐朝廷 · 第 10 页</strong>　将皇帝卡放在棋盘旁，新手固定立厂、通使、进呈，前诏未成仍按顺序。标准按牌顶分支。航行和港口行动各花 1 点。返回刘家港后可留港结束回合。全队进度从开局累计，外港指马六甲之外的七个海外港口。到期由末位玩家按皇帝卡批复，摆放御印，发放赏赐。第三诏要求 1/2/2/3 支船各自复命，声望在行动时发放。请粮见官粮卡。</div>` + rules + '<p class="board-note">港口纪事依据上海中国航海博物馆《郑和船队七次下西洋》改写。诏令任务、商品、数值和八轮顺序为游戏设计。</p>'),
+  page(8, '开局与规则', '2–5 人 · 八轮 · 标准局加第 21 页纪事、第 22–23 页国书', setup + `<div class="court-note"><strong>永乐朝廷 · 第 10 页</strong>　将皇帝卡放在棋盘旁，新手固定立厂、通使、进呈，前诏未成仍按顺序。标准按牌顶分支。航行和港口行动各花 1 点。返回刘家港后可留港结束回合。全队进度从开局累计，外港指马六甲之外的七个海外港口。到期由末位玩家按皇帝卡批复，摆放御印，发放赏赐。第三诏要求 1/2/2/3 支船各自复命，声望在行动时发放。</div>` + rules + '<p class="board-note">港口纪事依据上海中国航海博物馆《郑和船队七次下西洋》改写。诏令任务、商品、数值和八轮顺序为游戏设计。</p>'),
   page(9, '行动与道具卡', '行动时选择相应卡牌 · 沿外框裁切', `<div class="card-grid">${actionCards.join('')}</div>`),
   page(10, '大明永乐 · 皇帝与诏令卡', '新手固定用「立厂满剌加」「通使西洋」「进呈方物」 · 标准看牌顶条件', `<div class="card-grid">${courtCards}</div>`),
   page(11, '列国首领', '每船每港一次 · 献礼或免礼均花 1 行动点 · 全队免礼只看轮初友港', `<div class="card-grid">${leaders}</div>`),
