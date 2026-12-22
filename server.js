@@ -12,11 +12,13 @@ import { applyAction, createGame, CURRENT_VERSION, PORTS } from './public/game.j
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
 const THREE = fileURLToPath(new URL('./node_modules/three/build/', import.meta.url));
 const THREE_ADDONS = fileURLToPath(new URL('./node_modules/three/examples/jsm/', import.meta.url));
-const KIT = fileURLToPath(new URL('./output/pdf/yongle-treasure-fleet-print-kit.pdf', import.meta.url));
+const PDF_DIR = fileURLToPath(new URL('./output/pdf/', import.meta.url));
+const PRINT_FILES = new Set(['yongle-treasure-fleet-print-kit.pdf', 'yongle-tabletop-trial-kit.pdf',
+  'yongle-tabletop-trial-cards.pdf', 'yongle-tabletop-trial-board.pdf']);
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', pdf: 'application/pdf', webp: 'image/webp', glb: 'model/gltf-binary' };
 const PAGE_ROUTES = { '/': 'index.html', '/print': 'print.html', '/board-preview': 'board-preview.html' };
-const WEB_FILES = new Set(['index.html', 'styles.css', 'app.js', 'opponent.js', 'room-api.js', 'bulletins.js', 'art.js', 'game.js', 'campaign.js', 'dispatches.js', 'exchange.js', 'leaders.js', 'court.js', 'table.js', 'chart-layout.js', 'sea-chart.js', 'port-motion.js', 'print.html', 'print.css', 'print.js', 'board-preview.html']);
+const WEB_FILES = new Set(['index.html', 'styles.css', 'app.js', 'opponent.js', 'room-api.js', 'bulletins.js', 'art.js', 'game.js', 'campaign.js', 'dispatches.js', 'exchange.js', 'leaders.js', 'court.js', 'table.js', 'chart-layout.js', 'sea-chart.js', 'port-motion.js', 'print.html', 'print.css', 'print.js', 'print-trial.js', 'board-preview.html']);
 const THREE_FILES = new Set(['three.module.js', 'three.core.js']);
 const THREE_ADDON_FILES = new Set(['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js', 'utils/SkeletonUtils.js']);
 const CHART_FILES = new Set(['sea-chart.webp', 'sea-chart-cover.webp', 'command-plaques.webp',
@@ -266,7 +268,9 @@ export function createApp({ dataDir = resolve(process.env.DATA_DIR ?? '.room-dat
       if (!['GET', 'HEAD'].includes(req.method)) throw new HttpError(404, '页面不存在');
       const filename = PAGE_ROUTES[url.pathname] ?? url.pathname.slice(1);
       let path;
-      if (filename === 'yongle-treasure-fleet-print-kit.pdf' || filename === 'seven-seas-print-kit.pdf') path = KIT;
+      if (filename === 'seven-seas-print-kit.pdf') path = join(PDF_DIR, 'yongle-treasure-fleet-print-kit.pdf');
+      else if (PRINT_FILES.has(filename)) path = join(PDF_DIR, filename);
+      else if (filename === 'yongle-tabletop-trial.webp') path = join(PDF_DIR, '../review', filename);
       else if (WEB_FILES.has(filename)) path = join(PUBLIC, filename);
       else if (url.pathname.startsWith('/vendor/') && THREE_FILES.has(filename.slice(7))) path = join(THREE, filename.slice(7));
       else if (filename.startsWith('vendor/addons/') && THREE_ADDON_FILES.has(filename.slice(14))) path = join(THREE_ADDONS, filename.slice(14));

@@ -133,7 +133,7 @@ header p span { font:700 14pt var(--song); color:var(--ink); }
 .rule-set h3 { width:32mm; font-size:11pt; height:7.5mm; margin:0 0 1mm; }
 .rule-set p, .action-rules p { font-size: 9pt; line-height: 1.48; }
 .action-rules { display: grid; }
-.action-rules div { display: grid; grid-template-columns: 7mm 14mm 1fr; gap: 2mm; align-items: center; border-bottom: .23mm solid #cfc1a1; padding: .65mm 1mm; }
+.action-rules div { display: grid; grid-template-columns: 7mm 18mm 1fr; gap: 2mm; align-items: center; border-bottom: .23mm solid #cfc1a1; padding: .65mm 1mm; }
 .action-rules strong { font-size: 11pt; }
 @media print {
   body { background: none; }
@@ -244,8 +244,8 @@ header p span { font:700 14pt var(--song); color:var(--ink); }
 .demand-card .card-text { padding-top:5mm; gap:1mm; font-size:9pt; }
 .demand-item { display:flex; gap:1.5mm; align-items:center; color:#873218; font:700 12pt var(--song); }
 .demand-item canvas { width:9mm; height:9mm; }
-.page[data-page="17"] .reference .card-text { font-size:8.8pt; }
-.page[data-page="17"] .reference p { line-height:1.4; }
+.page[data-sheet="17"] .reference .card-text { font-size:8.8pt; }
+.page[data-sheet="17"] .reference p { line-height:1.4; }
 
 .printed-track .print-phases { gap:1mm; }
 .print-phases div { gap:1.2mm; padding:1mm 1.8mm; border-radius:1.3mm; }
@@ -303,3 +303,63 @@ header p span { font:700 14pt var(--song); color:var(--ink); }
 .royal-card .card-text p:first-of-type { font:9.4pt/1.35 var(--song); color:#664421; max-width:50mm; }
 .royal-card .card-text p:last-child { font-size:9pt; line-height:1.32; font-weight:600; }
 .royal-card .card-text strong { display:block; width:100%; font-size:10pt; border-block:.2mm solid #cdab74; line-height:1.55; }
+
+/* Compact trials use 44 mm letters and 42 x 30 mm events. */
+.trial-region { display:flex; justify-content:center; gap:2mm; margin:5mm 0; }
+.trial-slip,.trial-weather { text-align:center; color:var(--ink); background:#fbf0d5;
+  outline:.25mm solid #b59a64; outline-offset:-1mm; }
+.trial-slip { width:44mm; height:44mm; font-size:9pt; }
+.trial-slip > div,.trial-weather h3 { background:var(--red); color:var(--paper); line-height:7mm; font-weight:600; }
+.trial-slip h3 { font-size:12pt; margin:1mm auto; line-height:9mm; }
+.trial-slip b { display:block; margin:1mm; color:var(--red); background:#f4d6b7; font:bold 10pt/11mm var(--song); }
+.trial-slip footer { margin:1mm; background:#124b40; color:#fff3c6; font:bold 10pt/11mm var(--song); }
+.trial-hint { text-align:center; font-size:11pt; }
+.trial-weather-grid { display:grid; grid-template-columns:repeat(4,42mm); gap:3mm; justify-content:center; margin:14mm auto 10mm; }
+.trial-weather { height:30mm; }
+.trial-weather h3 { margin:0; font-size:11pt; }
+.trial-weather p { font-size:9pt; line-height:1.38; text-align:left; padding:2mm; }
+.trial-clock { margin:0 auto; width:177mm; border:.5mm double #996338; padding:4mm 7mm; background:#f7f0de; }
+.trial-clock h3 { margin:0 0 3mm; color:var(--red); }
+.trial-clock p { font-size:10pt; margin-top:2mm; }
+.trial-kit { display:flex; height:32mm; align-items:center; justify-content:center; gap:1mm; }
+.trial-kit section:first-child { display:grid; grid-template-columns:repeat(4,11mm); }
+.trial-kit section:first-child > b:first-child { grid-column:1/-1; font-size:9pt; background:var(--suit); color:white; text-align:center; }
+.trial-kit section + section { width:18mm; }
+:is(.trial-pass,.sample-pass) { flex:none; width:25mm; height:25mm; position:relative; text-align:center; background:#fff5da; }
+:is(.trial-pass,.sample-pass) span { display:block; position:absolute; width:16mm; left:4.2mm; top:.45mm; font:700 9pt/4.3mm var(--song); color:white; background:#995016; transform-origin:center 11.75mm; }
+:is(.trial-pass,.sample-pass) span:nth-child(2) { transform:rotate(90deg); background:#125d55; }
+:is(.trial-pass,.sample-pass) span:nth-child(3) { transform:rotate(180deg); background:#912f2b; }
+:is(.trial-pass,.sample-pass) strong { position:absolute; left:0; top:7mm; width:19.5mm; font:700 11pt/6mm var(--song); }
+:is(.trial-pass,.sample-pass) small { position:absolute; left:7.6mm; top:13.5mm; width:4.5mm; font:700 8pt/4.5mm var(--song); color:white; background:var(--suit); border-radius:50%; }
+.trial-guide h2 { font:700 22pt var(--song); }
+.trial-guide .rule-set { grid-template-columns:1fr 1fr; gap:4mm; }
+.trial-guide .rule-set article { padding:3mm 4mm; }
+.trial-guide .rule-set p,.trial-guide > p { font-size:10.5pt; margin:2mm 0; }
+.trial-guide .rule-set h3 { width:62mm; }
+
+/* One reference sheet, with room for the forty supply counters below. */
+.trial-register { display:grid; grid-template-columns:1fr 1fr; gap:1.8mm 4mm; }
+.trial-register article { height:27.5mm; display:flex; align-items:center; border:.3mm solid #b49559; background:#faf3df; }
+.trial-register .product-art { width:26mm; height:27mm; padding:1mm; object-fit:contain; background:#133e39; }
+.trial-register section { padding:0 3mm; }
+.trial-register h3 { font:700 13pt var(--song); color:var(--red); margin:0 0 1mm; }
+.trial-register small { font-size:10pt; color:var(--ink); margin-left:2mm; }
+.trial-register p { font-size:9pt; line-height:1.45; }
+.trial-example { margin:3mm 0; background:#f5ecda; padding:1.5mm 3mm; font-size:9pt; line-height:1.5; }
+
+.trial-demo { display:flex; align-items:center; justify-content:space-between; width:177mm; margin:5mm auto; }
+.trial-demo section { width:63mm; font-size:10pt; }
+.trial-demo h3 { margin:0 0 2mm; }
+.trial-demo figure { margin:0; text-align:center; }
+.sample-pass { border:.28mm solid #584f41; }
+.trial-demo figure:nth-of-type(2) .sample-pass { transform:rotate(-90deg); }
+.trial-demo figure:nth-of-type(3) .sample-pass { transform:rotate(180deg); }
+.trial-demo figcaption { font-size:9pt; margin-top:1mm; }
+
+.trial-court { display:grid; grid-template-columns: 105mm 1fr; margin:6mm auto 0; width:261mm; gap:9mm; color:#372817; }
+.trial-court h3 { color:#833522; font:700 14pt/1.6 var(--song); border-bottom:.3mm solid #b29158; }
+.trial-court p { font-size:10.5pt; line-height:1.52; margin:2mm 0; }
+.trial-court table { width:100%; text-align:center; border-collapse:collapse; margin-top:3mm; }
+.trial-court th,.trial-court td { padding:1.7mm; border:.2mm solid #ad8e5e; }
+.trial-court thead { background:#17473d; color:#fff1cd; }
+.trial-court tbody tr:last-child { color:#833522; background:#f7e3be; font-weight:bold; }

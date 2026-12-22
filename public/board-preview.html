@@ -31,7 +31,8 @@
         <p>A4 竖向 4 列 × 2 行 · 拼合尺寸 792 × 570 毫米</p>
       </div>
       <nav aria-label="实物版资源">
-        <a href="/print">实物版资料</a>
+        <a id="kit-link" href="/print">实物版资料</a>
+        <a id="edition-switch" href="/board-preview?edition=trial">开局翻牌试摆版</a>
         <a href="/assets/nine-port-board-full.webp">打开高清全图</a>
       </nav>
     </header>
@@ -42,5 +43,20 @@
       <figcaption>白色虚线为拼缝。刘家港示意五艘船同时停泊。</figcaption>
     </figure>
   </main>
+  <script>
+    if (new URLSearchParams(location.search).get('edition') === 'trial') {
+      document.querySelector('h1').textContent = '永乐宝船 · 开局翻牌试摆版';
+      document.querySelector('#kit-link').href = '/print?edition=trial';
+      const switchLink = document.querySelector('#edition-switch');
+      switchLink.href = '/board-preview';
+      switchLink.textContent = '第十三版';
+      document.querySelector('figure img').alt = '九港海图。八个海外港各印有首领、价格、缔约条件和两排船印格，刘家港停有五船。';
+      document.querySelector('figure img').src = '/yongle-tabletop-trial.webp';
+      for (const link of document.querySelectorAll('a[href$=".webp"]')) link.href = '/yongle-tabletop-trial.webp';
+      document.querySelector('nav').insertAdjacentHTML('beforeend',
+        '<a href="/yongle-tabletop-trial-board.pdf">打印八张拼板</a><a href="/print?edition=cards">补印三页卡牌</a>');
+      document.querySelector('figcaption').textContent = '三封国书留在港口。缔约看红栏，首售看绿栏。第 2、5、8 轮末依次查官厂、缔约港、商票。白色虚线为拼缝。';
+    }
+  </script>
 </body>
 </html>
