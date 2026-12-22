@@ -1,10 +1,18 @@
 import { currentDispatch } from './dispatches.js';
 import { canHost, chronicles, envoyPort, farOrder, squall, active, cargoCount, describe, hasGrainRelief, receiptGoal, neighbors, PORTS, returnPlan, DEPARTURE_PORT } from './game.js';
 import { EDICTS, TRIBUTES } from './court.js';
-import { MISSION_GUIDES, missionDone, relation } from './campaign.js';
+import { isTutorial, MISSION_GUIDES, missionDone, relation } from './campaign.js';
 import { allies, portGoal } from './leaders.js';
+import { assessTrade, recommend } from './recommend.js';
+export { recommend };
 
 export const decisionSeat = game => game && !game.result ? game.offer?.to ?? active(game).id : null;
+
+export const CHAMPA_HINT = '前四船都在马六甲。建议先去占城缔约，帮全队多覆盖一港。';
+export const shouldCoverChampa = game => game.version >= 13 && game.mode === 'standard' &&
+  game.round === 1 && game.players.length === 5 && game.turn === 4 &&
+  active(game).port === DEPARTURE_PORT && !active(game).returned &&
+  game.players.slice(0,4).every(ship => ship.port === 'melaka');
 
 // Generate candidates only for the seat that can act. Both automated and MCP
 // captains use the same rule engine as the browser, including free actions.
@@ -33,6 +41,7 @@ export function choices(game, id) {
 
 // Suggestions use public stock, not another captain's letter or next event.
 export function tradeIdeas(game) {
+  if (isTutorial(game)) return [];
   const p = active(game);
   if (!(game.version >= 10) || game.offerMade || game.offer || p.port === DEPARTURE_PORT ||
       p.missionChoices || game.result) return [];
@@ -71,26 +80,12 @@ export function tradeIdeas(game) {
   return ideas;
 }
 
-function tradeReply(game) {
-  const {give,take,to} = game.offer;
-  const ship = game.players.find(p => p.id === to);
-  const value = side => side.gold + side.supplies * (ship.supplies < 3 ? 1 : .4)
-    + side.amount * (TRIBUTES.includes(side.good) ? 4 : 3);
-  const reserve = take.amount && TRIBUTES.includes(take.good) && !ship.reported &&
-    !TRIBUTES.some(g => (ship.cargo[g] || 0) > (g === take.good ? take.amount : 0));
-  const planned = game.version >= 10 && game.round >= 5 ? returnPlan(game,ship).supplies : 0;
-  const useful = game.version >= 10 && take.amount && !ship.markets.includes(ship.port) &&
-    (PORTS[ship.port].gift === take.good || Object.keys(ship.cargo).length === 1) &&
-    take.amount === ship.cargo[take.good];
-  const safe = !reserve && !useful && !take.promise && (!take.supplies || ship.supplies - take.supplies + give.supplies >= Math.max(3,planned));
-  return {type:safe && value(give) >= value(take) ? 'accept-offer' : 'decline-offer'};
-}
-
 // No lookahead into event decks, future invitations or another captain's letter.
 export function computerAction(game) {
-  if (game.offer) return tradeReply(game);
+  if (game.offer) return {type:assessTrade(game).type};
   const p = active(game);
   const moves = choices(game,p.id);
+  if (isTutorial(game)) return recommend(game,moves)[0].action;
   const can = (type,port) => moves.find(m => !m.action.variant && m.action.type === type && (!port || m.action.port === port))?.action;
   const count = game.players.length;
   const end = {type:'end'};
@@ -116,7 +111,7 @@ export function computerAction(game) {
     const coastalSurvey = mission === 'survey' || (game.version < 9 && mission === 'atlas');
     const opportunity = relation(game,'champa').invited &&
       (coastalSurvey || ['embassy','emporium'].includes(mission) || (p.role === 2 && mission === 'market'));
-    const coverStrait = count === 5 && (coastalSurvey || mission === 'emporium');
+    const coverStrait = count === 5 && (coastalSurvey || mission === 'emporium' || shouldCoverChampa(game));
     const moving = game.players.filter(ship=>ship.port !== DEPARTURE_PORT);
     const dispatchStop = count < 5 && card?.port === 'champa' &&
       (!moving.length || moving.some(ship=>ship.port === 'melaka')) &&

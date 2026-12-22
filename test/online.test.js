@@ -50,6 +50,7 @@ test('联机身份、版本冲突、房间持久化和新一局', async (t) => {
   await api('join', { code, body: { name: '第六位' }, status: 409 });
   await api('start', { code, token: guests[0].token, body: {}, status: 403 });
   await api('start', { ...hostRoom, body: { mode: 'unknown' }, status: 400 });
+  await api('start', { ...hostRoom, body: { mode: 'tutorial' }, status: 400 });
   let snapshot = await api('start', { ...hostRoom, body: {} });
   assert.equal(snapshot.game.mode, 'standard');
   assert.equal(snapshot.game.players.length, 5);
@@ -111,6 +112,7 @@ test('联机身份、版本冲突、房间持久化和新一局', async (t) => {
   await api('action', { ...hostRoom, body: { revision: snapshot.revision, action: { type: 'diplomacy' } } });
   snapshot = await api('state', { code, token: guests[0].token });
   assert.deepEqual(snapshot.game.players[0].diplomacy, ['melaka']);
+  assert.equal(snapshot.game.players[0].fame, 3);
   assert.equal(snapshot.game.players[0].cargo.silk, 1);
   assert.equal(snapshot.game.turn, 1);
   assert.equal(snapshot.game.ap, 3);
